@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#fbbf24" />
+    <title>干饭人格 MBTI｜你的灵魂是哪道招牌菜</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&amp;family=Noto+Sans+SC:wght@400;700;900&amp;family=ZCOOL+KuaiLe&amp;family=ZCOOL+QingKe+HuangYou&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./css/style.css?v=1" />
+  </head>
+  <body class="bg-amber-50 text-slate-900 antialiased selection:bg-yellow-300">
+    <div id="root"></div>
+    <!-- 该构建包没有模块依赖，使用普通脚本可兼容直接双击打开。 -->
+    <script src="./js/app.js?v=1"></script>
+    <script>
+      (() => {
+        const root = document.getElementById("root");
+        const pinResultActions = () => {
+          const appShell = root.firstElementChild?.firstElementChild;
+          if (appShell && !appShell.querySelector(".global-share-trigger")) {
+            const trigger = document.createElement("button");
+            trigger.type = "button";
+            trigger.className = "global-share-trigger";
+            trigger.setAttribute("aria-label", "打开分享图片");
+            Object.assign(trigger.style, {
+              position: "absolute",
+              right: "0",
+              top: "3.8%",
+              width: "14%",
+              height: "7.2%",
+              zIndex: "70",
+              cursor: "pointer",
+              background: "transparent",
+              border: "0"
+            });
+            trigger.onclick = () => {
+              appShell.querySelector(".global-share-card-overlay")?.remove();
+              const overlay = document.createElement("div");
+              overlay.className = "global-share-card-overlay";
+              Object.assign(overlay.style, {
+                position: "absolute",
+                inset: "0",
+                zIndex: "90",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "6%",
+                cursor: "pointer",
+                background: "rgba(15, 23, 42, 0.38)"
+              });
+              const card = document.createElement("img");
+              card.src = "./images/global-share-card.png?v=1";
+              card.alt = "干饭人格分享图片";
+              Object.assign(card.style, {
+                width: "100%",
+                height: "auto",
+                maxHeight: "74%",
+                objectFit: "contain",
+                display: "block",
+                cursor: "default",
+                borderRadius: "12px",
+                boxShadow: "0 14px 38px rgba(0,0,0,.35)"
+              });
+              card.onclick = event => event.stopPropagation();
+              overlay.onclick = () => overlay.remove();
+              overlay.appendChild(card);
+              appShell.appendChild(overlay);
+            };
+            appShell.appendChild(trigger);
+          }
+          const activeResult = root.querySelector('main img[alt*="人格测试结果"]');
+          const existingDock = root.querySelector(".result-fixed-bar");
+          if (!activeResult) {
+            if (existingDock) existingDock.remove();
+            return;
+          }
+          const restart = root.querySelector('main button[aria-label="再测一次"]');
+          const share = root.querySelector('main button[aria-label="分享好友一起测"]');
+          const main = restart && restart.closest("main");
+          const scroller = main && main.closest(".snap-y");
+          const shell = scroller && scroller.parentElement;
+          const image = main && main.querySelector('img[alt*="人格测试结果"]');
+          if (!main || !shell || !share || !image) return;
+          let dock = shell.querySelector(".result-fixed-bar");
+          if (!dock) {
+            dock = document.createElement("div");
+            dock.className = "result-fixed-bar";
+            shell.appendChild(dock);
+          }
+          const barSource = image.getAttribute("src").replace("result-", "result-bar-").replace("?v=4", "?v=1");
+          dock.style.backgroundImage = `url("${barSource}")`;
+          restart.setAttribute("aria-hidden", "true");
+          share.setAttribute("aria-hidden", "true");
+          restart.tabIndex = -1;
+          share.tabIndex = -1;
+          let dockRestart = dock.querySelector('button[aria-label="再测一次"]');
+          let dockShare = dock.querySelector('button[aria-label="分享好友一起测"]');
+          if (!dockRestart) {
+            dockRestart = document.createElement("button");
+            dockRestart.type = "button";
+            dockRestart.setAttribute("aria-label", "再测一次");
+            dock.appendChild(dockRestart);
+          }
+          if (!dockShare) {
+            dockShare = document.createElement("button");
+            dockShare.type = "button";
+            dockShare.setAttribute("aria-label", "分享好友一起测");
+            dock.appendChild(dockShare);
+          }
+          dockRestart.onclick = () => {
+            shell.querySelector(".share-svg-overlay")?.remove();
+            window.localStorage.removeItem("ganfan-mbti-answers");
+            window.location.replace(`./index.html?restart=${Date.now()}`);
+          };
+          dockShare.onclick = () => {
+            shell.querySelector(".share-svg-overlay")?.remove();
+            const hiddenChrome = [
+              appShell.querySelector(".global-share-trigger"),
+              appShell.querySelector('button[aria-label="返回上一页"]'),
+              appShell.querySelector('button[title="首页"]')?.parentElement,
+              dock
+            ].filter(Boolean);
+            hiddenChrome.forEach(element => {
+              element.dataset.beforePosterVisibility = element.style.visibility;
+              element.style.visibility = "hidden";
+            });
+            const overlay = document.createElement("div");
+            overlay.className = "share-svg-overlay";
+            Object.assign(overlay.style, {
+              position: "absolute",
+              inset: "0",
+              zIndex: "80",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "5%",
+              background: "rgba(75, 85, 99, 0.42)",
+              overflow: "hidden"
+            });
+            const artwork = document.createElement("img");
+            artwork.className = "share-poster-artwork";
+            artwork.src = "./svg/fenxiang.svg?v=1";
+            artwork.alt = "分享好友一起测";
+            Object.assign(artwork.style, {
+              width: "auto",
+              height: "88%",
+              maxWidth: "92%",
+              display: "block",
+              objectFit: "contain",
+              opacity: "1",
+              boxShadow: "0 14px 40px rgba(0,0,0,.3)",
+              pointerEvents: "none"
+            });
+            const close = document.createElement("button");
+            close.type = "button";
+            close.setAttribute("aria-label", "关闭分享页面");
+            Object.assign(close.style, {
+              position: "absolute",
+              left: "0",
+              top: "3.8%",
+              width: "14%",
+              height: "7.2%",
+              zIndex: "2",
+              cursor: "pointer",
+              background: "transparent",
+              border: "0"
+            });
+            const closePoster = () => {
+              hiddenChrome.forEach(element => {
+                element.style.visibility = element.dataset.beforePosterVisibility || "";
+                delete element.dataset.beforePosterVisibility;
+              });
+              overlay.remove();
+            };
+            overlay.onclick = closePoster;
+            close.onclick = closePoster;
+            overlay.append(artwork, close);
+            shell.appendChild(overlay);
+          };
+          const updateDockVisibility = () => {
+            const page = Math.round(scroller.scrollTop / Math.max(scroller.clientHeight, 1));
+            dock.style.display = page === 6 ? "block" : "none";
+          };
+          if (!scroller.dataset.resultDockBound) {
+            scroller.dataset.resultDockBound = "true";
+            scroller.addEventListener("scroll", updateDockVisibility, { passive: true });
+            setTimeout(updateDockVisibility, 650);
+          }
+          updateDockVisibility();
+        };
+        new MutationObserver(pinResultActions).observe(root, { childList: true, subtree: true });
+        requestAnimationFrame(pinResultActions);
+      })();
+    </script>
+  </body>
+</html>
